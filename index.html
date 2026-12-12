@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Selah — Worship Studio for Live Services</title>
+<meta name="description" content="Selah is an all-in-one worship presentation studio: scripture slides, media library, creative slides, and live TV output — running locally on your own computer." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0e0d0b;
+    --ink-2: #171512;
+    --paper: #f2ede3;
+    --paper-2: #e9e2d3;
+    --gold: #b8860b;
+    --gold-bright: #d4af37;
+    --line: rgba(14,13,11,0.16);
+    --line-dark: rgba(242,237,227,0.16);
+    --muted-dark: #6f6a5e;
+    --muted-light: #b8b1a2;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--gold); color: var(--ink); }
+  .serif { font-family: 'Fraunces', Georgia, serif; }
+  .wrap { width: 100%; padding: 0 32px; }
+  @media (max-width: 1100px) { .wrap { padding: 0 28px; } }
+  @media (max-width: 760px) { .wrap { padding: 0 20px; } }
+
+  /* ---------- Nav ---------- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--ink); border-bottom: 1px solid var(--line-dark);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .brand { display: flex; align-items: baseline; gap: 10px; font-family: 'Fraunces', serif; font-weight: 600; font-size: 22px; }
+  .brand .dot { color: var(--gold-bright); }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a { color: var(--muted-light); text-decoration: none; font-size: 13px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; transition: color .2s; position: relative; padding-bottom: 3px; }
+  .nav-links a:not(.btn)::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: var(--gold-bright); transform: scaleX(0); transform-origin: right; transition: transform .3s cubic-bezier(.2,.8,.3,1); }
+  .nav-links a:not(.btn):hover { color: var(--paper); }
+  .nav-links a:not(.btn):hover::after { transform: scaleX(1); transform-origin: left; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 13px 28px; font-size: 13px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
+    transition: background .2s, color .2s, transform .18s;
+    cursor: pointer; border: none;
+  }
+  .btn:active { transform: translateY(0) scale(.98); }
+  .btn-gold { background: var(--gold-bright); color: var(--ink); }
+  .btn-gold:hover { background: var(--paper); transform: translateY(-2px); }
+  .btn-ghost { background: transparent; color: var(--paper); border: 1px solid var(--line-dark); }
+  .btn-ghost:hover { border-color: var(--paper); transform: translateY(-2px); }
+  .btn-dark { background: var(--ink); color: var(--paper); }
+  .btn-dark:hover { background: var(--ink-2); transform: translateY(-2px); }
+  @media (max-width: 760px) { .nav-links a:not(.btn) { display: none; } }
+
+  /* ---------- Hero — full bleed split ---------- */
+  .hero {
+    min-height: 100vh; min-height: 100svh;
+    display: grid; grid-template-columns: 1.1fr 0.9fr;
+    width: 100%;
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .hero-left {
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 120px 32px 80px 32px; position: relative;
+  }
+  @media (max-width: 1100px) { .hero-left { padding: 120px 28px 80px; } }
+  @media (max-width: 760px) { .hero-left { padding: 100px 24px 60px; } }
+  .hero-left .kicker {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--gold-bright); margin-bottom: 34px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .hero-left .kicker::before { content: ''; width: 48px; height: 1px; background: var(--gold-bright); }
+  .hero-left h1 {
+    font-family: 'Fraunces', serif; font-weight: 300;
+    font-size: clamp(64px, 9vw, 130px); line-height: 0.95; letter-spacing: -0.02em;
+  }
+  .hero-left h1 em { font-style: italic; font-weight: 400; color: var(--gold-bright); }
+  .hero-left .sub {
+    margin-top: 38px; max-width: 480px; color: var(--muted-light); font-size: 17px;
+  }
+  .hero-left .actions { display: flex; gap: 14px; margin-top: 44px; flex-wrap: wrap; }
+  .hero-left .meta {
+    margin-top: 60px; display: flex; gap: 40px; font-size: 12px;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted-light);
+  }
+  .hero-left .meta b { display: block; color: var(--paper); font-size: 20px; font-family: 'Fraunces', serif; font-weight: 600; letter-spacing: 0; text-transform: none; margin-bottom: 4px; }
+  .hero-right {
+    position: relative; border-left: 1px solid var(--line-dark);
+    margin: 16px 16px 16px 0; padding: 16px;
+    background: var(--ink-2);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .hero-right .slide-card {
+    width: min(88%, 560px); aspect-ratio: 16/10;
+    background: var(--paper); color: var(--ink);
+    display: flex; flex-direction: column; justify-content: center;
+    padding: clamp(26px, 4vw, 48px);
+    position: relative;
+    animation: cardIn 1s .3s cubic-bezier(.2,.8,.3,1) both;
+    transition: transform .6s cubic-bezier(.2,.8,.3,1), box-shadow .6s;
+  }
+  .hero-right:hover .slide-card { transform: translateY(-8px) rotate(-0.6deg); box-shadow: 0 40px 80px rgba(0,0,0,.45); }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(40px) rotate(1.5deg); } to { opacity: 1; transform: none; } }
+  .hero-right .slide-card .ref {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 4%;
+    border-bottom: 2px solid var(--ink); padding-bottom: 12px; display: inline-block; align-self: flex-start;
+  }
+  .hero-right .slide-card .verse {
+    font-family: 'Fraunces', serif; font-size: clamp(19px, 2.4vw, 30px);
+    line-height: 1.5; font-weight: 400;
+  }
+  .hero-right .slide-card .verse .num { font-size: 0.58em; font-weight: 700; color: var(--gold); vertical-align: 0.12em; letter-spacing: 0.04em; }
+  .hero-right .slide-card .verse .num::after { content: ' '; }
+  .hero-right .slide-card .foot {
+    margin-top: auto; padding-top: 5%; display: flex; justify-content: space-between;
+    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-dark);
+    border-top: 1px solid var(--line);
+  }
+  .hero-right .stamp {
+    position: absolute; top: 22px; right: 22px;
+    width: 64px; height: 64px; border: 1px solid var(--gold);
+    border-radius: 50%; display: grid; place-items: center;
+    font-family: 'Fraunces', serif; font-style: italic; font-size: 22px; color: var(--gold);
+    transform: rotate(8deg);
+  }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { border-left: none; border-top: 1px solid var(--line-dark); min-height: 60vh; margin: 0 20px 20px; }
+  }
+  @media (max-width: 1100px) { .hero-right { margin: 16px 28px 16px 0; padding: 16px; } }
+
+  /* ---------- Marquee strip ---------- */
+  .ticker {
+    background: var(--gold-bright); color: var(--ink);
+    overflow: hidden; white-space: nowrap; padding: 16px 0;
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .ticker .track { display: inline-flex; gap: 64px; animation: scroll 30s linear infinite; }
+  .ticker span { font-family: 'Fraunces', serif; font-size: 19px; font-style: italic; font-weight: 500; }
+  .ticker span i { font-style: normal; font-family: 'Inter'; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; margin-right: 10px; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+
+  /* ---------- Manifesto section — full width text ---------- */
+  .manifesto { padding: 90px 0; border-bottom: 1px solid var(--line-dark); }
+  .manifesto .wrap { display: grid; grid-template-columns: 0.45fr 1.55fr; gap: 40px; }
+  @media (max-width: 900px) { .manifesto .wrap { grid-template-columns: 1fr; gap: 28px; } }
+  .manifesto .side { position: sticky; top: 110px; align-self: start; }
+  .manifesto .side .num {
+    font-family: 'Fraunces', serif; font-size: 84px; font-weight: 300; line-height: 1;
+    color: var(--gold-bright);
+  }
+  .manifesto .side .label { font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted-light); margin-top: 8px; }
+  .manifesto p.lead {
+    font-family: 'Fraunces', serif; font-weight: 300;
+    font-size: clamp(26px, 3.4vw, 42px); line-height: 1.25; letter-spacing: -0.01em;
+  }
+  .manifesto p.lead em { font-style: italic; color: var(--gold-bright); }
+  .manifesto p.body { margin-top: 24px; color: var(--muted-light); font-size: 16px; max-width: 560px; }
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s cubic-bezier(.2,.8,.3,1), transform .9s cubic-bezier(.2,.8,.3,1); }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* ---------- Light section — features ---------- */
+  .light { background: var(--paper); color: var(--ink); }
+  .light .kicker, .light .section-head .kicker { color: var(--gold); }
+  .section { padding: 130px 0; }
+  .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-bottom: 70px; flex-wrap: wrap; }
+  .section-head h2 {
+    font-family: 'Fraunces', serif; font-weight: 300;
+    font-size: clamp(42px, 6vw, 84px); line-height: 1.02; letter-spacing: -0.02em;
+  }
+  .section-head h2 em { font-style: italic; font-weight: 400; color: var(--gold); }
+  .section-head .kicker {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 22px; display: block;
+  }
+  .section-head .side-note { max-width: 340px; color: var(--muted-dark); font-size: 15px; }
+
+  /* Feature rows — asymmetric */
+  .feat-rows { display: grid; gap: 0; }
+  .feat-row {
+    display: grid; grid-template-columns: 90px 1fr 1fr; gap: 40px;
+    padding: 56px 0; border-top: 1px solid var(--line); align-items: start;
+  }
+  .feat-row:last-child { border-bottom: 1px solid var(--line); }
+  .feat-row .idx { font-family: 'Fraunces', serif; font-size: 44px; font-weight: 300; color: var(--gold); line-height: 1; }
+  .feat-row h3 { font-family: 'Fraunces', serif; font-weight: 600; font-size: clamp(26px, 3vw, 38px); line-height: 1.1; margin-bottom: 18px; }
+  .feat-row .desc { color: var(--muted-dark); font-size: 15.5px; max-width: 480px; }
+  .feat-row .visual {
+    border: 1px solid var(--line); background: var(--paper-2);
+    aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    transition: transform .35s cubic-bezier(.2,.8,.3,1), box-shadow .35s;
+  }
+  .feat-row:hover .visual { transform: translateY(-6px); box-shadow: 0 24px 48px rgba(14,13,11,.12); }
+  .feat-row:hover .idx { color: var(--ink); }
+  @media (max-width: 900px) {
+    .feat-row { grid-template-columns: 60px 1fr; }
+    .feat-row .visual { grid-column: 2; }
+  }
+  /* Visual panels — clean slide-preview cards */
+  .v-card {
+    width: 82%; background: #fffdf8; color: var(--ink);
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 50px rgba(14,13,11,.14);
+    padding: clamp(22px, 2.6vw, 36px);
+    display: flex; flex-direction: column; justify-content: center;
+    font-family: 'Fraunces', serif;
+    position: relative;
+  }
+  .v-card .r {
+    color: var(--gold); font-size: 10px; font-weight: 700;
+    letter-spacing: 0.28em; text-transform: uppercase;
+    border-bottom: 2px solid var(--ink); padding-bottom: 10px;
+    display: inline-block; align-self: flex-start; margin-bottom: 6%;
+  }
+  .v-card .t { font-size: clamp(14px, 1.7vw, 20px); line-height: 1.55; font-weight: 400; }
+  .v-card .t .num { font-size: .58em; font-weight: 700; color: var(--gold); vertical-align: .1em; }
+  .v-card .num::after { content: ' '; }
+  .v-card .foot {
+    margin-top: auto; padding-top: 8%; display: flex; justify-content: space-between;
+    font-family: 'Inter'; font-size: 9px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--muted-dark);
+    border-top: 1px solid var(--line);
+  }
+  .v-card.dark { background: var(--ink); color: var(--paper); border-color: var(--line-dark); }
+  .v-card.dark .r { color: var(--gold-bright); border-bottom-color: var(--paper); }
+  .v-card.dark .t .num, .v-card.dark .num { color: var(--gold-bright); }
+  .v-card.dark .foot { border-top-color: var(--line-dark); color: var(--muted-light); }
+  .v-card .live {
+    position: absolute; top: 14px; right: 14px;
+    font-family: 'Inter'; font-size: 9px; font-weight: 700; letter-spacing: 0.14em;
+    color: #f87171; display: flex; align-items: center; gap: 6px;
+  }
+  .v-card .live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #f87171; animation: blink 1.6s infinite; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+
+  /* Media library visual — tidy asset rows */
+  .v-rows { width: 78%; display: flex; flex-direction: column; gap: 10px; }
+  .v-rows .row {
+    display: flex; align-items: center; gap: 14px;
+    background: #fffdf8; border: 1px solid var(--line);
+    padding: 12px 18px; font-family: 'Inter'; font-size: 12px;
+  }
+  .v-rows .row i { width: 10px; height: 10px; flex: none; }
+  .v-rows .row b { font-weight: 600; font-size: 12.5px; }
+  .v-rows .row span { margin-left: auto; color: var(--muted-dark); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
+  .v-rows .row:nth-child(1) i { background: #b8860b; }
+  .v-rows .row:nth-child(2) i { background: #3f2d16; }
+  .v-rows .row:nth-child(3) i { background: #1e1b4b; }
+  .v-rows .row:nth-child(4) i { background: #052e16; }
+  .v-rows .row:nth-child(5) i { background: #3b0a24; }
+
+  /* ---------- Big statement band ---------- */
+  .band { background: var(--ink-2); border-top: 1px solid var(--line-dark); border-bottom: 1px solid var(--line-dark); padding: 120px 0; }
+  .band .wrap { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 80px; align-items: center; }
+  @media (max-width: 900px) { .band .wrap { grid-template-columns: 1fr; gap: 48px; } }
+  .band h2 { font-family: 'Fraunces', serif; font-weight: 300; font-size: clamp(38px, 5vw, 64px); line-height: 1.08; }
+  .band h2 em { font-style: italic; color: var(--gold-bright); }
+  .band ul { list-style: none; display: grid; gap: 0; }
+  .band li {
+    display: flex; gap: 20px; align-items: baseline; padding: 20px 0;
+    border-bottom: 1px solid var(--line-dark); font-size: 16px; color: var(--muted-light);
+  }
+  .band li:last-child { border-bottom: none; }
+  .band li b { font-family: 'Fraunces', serif; font-weight: 600; font-size: 22px; color: var(--paper); min-width: 44px; }
+  .band li span { color: var(--gold-bright); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; }
+
+  /* ---------- Steps — numbered columns ---------- */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line-dark); }
+  @media (max-width: 900px) { .steps { grid-template-columns: 1fr; } }
+  .step { padding: 60px 44px 60px 0; border-right: 1px solid var(--line-dark); transition: background .3s; }
+  .step:hover { background: rgba(212,175,55,.04); }
+  .step:last-child { border-right: none; }
+  @media (max-width: 900px) { .step { border-right: none; border-bottom: 1px solid var(--line-dark); padding: 40px 0; } .step:last-child { border-bottom: none; } }
+  .step .n { font-family: 'Fraunces', serif; font-size: 15px; letter-spacing: 0.2em; color: var(--gold-bright); margin-bottom: 30px; }
+  .step h3 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 28px; margin-bottom: 16px; line-height: 1.15; }
+  .step p { color: var(--muted-light); font-size: 15px; }
+
+  /* ---------- Download ---------- */
+  .download { background: var(--paper); color: var(--ink); padding: 140px 0; text-align: left; }
+  .download .wrap { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 80px; align-items: end; }
+  @media (max-width: 900px) { .download .wrap { grid-template-columns: 1fr; gap: 50px; } }
+  .download h2 { font-family: 'Fraunces', serif; font-weight: 300; font-size: clamp(52px, 8vw, 110px); line-height: 0.98; letter-spacing: -0.02em; }
+  .download h2 em { font-style: italic; color: var(--gold); }
+  .download .right { text-align: left; }
+  .download .right p { color: var(--muted-dark); font-size: 16px; margin-bottom: 36px; max-width: 420px; }
+  .dl-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    border: 1px solid var(--ink); padding: 8px 8px 8px 28px; background: var(--paper);
+    transition: box-shadow .25s, transform .25s;
+  }
+  .dl-box:hover { box-shadow: 8px 8px 0 var(--gold); transform: translate(-2px,-2px); }
+  .dl-box .file b { display: block; font-size: 15px; font-weight: 600; }
+  .dl-box .file span { font-size: 12px; color: var(--muted-dark); letter-spacing: 0.06em; text-transform: uppercase; }
+
+  footer { background: var(--ink); border-top: 1px solid var(--line-dark); padding: 70px 0 50px; }
+  footer .wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; flex-wrap: wrap; }
+  footer .big { font-family: 'Fraunces', serif; font-size: clamp(48px, 7vw, 90px); font-weight: 300; line-height: 1; color: var(--paper); }
+  footer .big em { font-style: italic; color: var(--gold-bright); }
+  footer .big { transition: color .3s; }
+  footer:hover .big { color: var(--gold-bright); }
+  footer .meta { color: var(--muted-light); font-size: 13px; text-align: right; letter-spacing: 0.05em; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">Selah<span class="dot">.</span></div>
+    <div class="nav-links">
+      <a href="#studio">Studio</a>
+      <a href="#output">Live Output</a>
+      <a href="#start">Get Started</a>
+      <a class="btn btn-gold" href="#download">Download</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="hero-left">
+    <div class="kicker">Worship Presentation Studio</div>
+    <h1>Every verse.<br/><em>Every screen.</em></h1>
+    <p class="sub">Scripture becomes beautiful live slides, songs and setlists stay organized, and your TV shows a clean fullscreen feed — the whole service runs on your own computer. No internet needed on Sunday.</p>
+    <div class="actions">
+      <a class="btn btn-gold" href="#download">Download for Windows</a>
+      <a class="btn btn-ghost" href="#studio">See the studio</a>
+    </div>
+    <div class="meta">
+      <div><b>70</b>Templates</div>
+      <div><b>5</b>Bible versions</div>
+      <div><b>0</b>Internet needed</div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="stamp">S</div>
+    <div class="slide-card">
+      <div class="ref">Psalm 23:1–3 — KJV</div>
+      <div class="verse">
+        <span class="num">“1”</span> The Lord is my shepherd; I shall not want.<br/>
+        <span class="num">“2”</span> He maketh me to lie down in green pastures: he leadeth me beside the still waters.<br/>
+        <span class="num">“3”</span> He restoreth my soul: he leadeth me in the paths of righteousness for his name's sake.
+      </div>
+      <div class="foot"><span>Selah</span><span>Service • 09:14</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ TICKER ============ -->
+<div class="ticker">
+  <div class="track" id="tickerTrack">
+    <span><i>Versions</i>KJV · ASV · WEB · Tagalog · Hiligaynon</span>
+    <span><i>Search</i>“the lord is my shepherd”</span>
+    <span><i>Split</i>1 · 2 · 3 · 4 · 6 · 8 verses per slide</span>
+    <span><i>Output</i>HDMI fullscreen</span>
+    <span><i>Studios</i>Creative · Live · Bible · Worship · Rehearsal · Media · Service</span>
+    <span><i>Offline</i>No internet required</span>
+  </div>
+</div>
+
+<!-- ============ MANIFESTO ============ -->
+<section class="manifesto">
+  <div class="wrap">
+    <div class="side reveal">
+      <div class="num">01</div>
+      <div class="label">The Idea</div>
+    </div>
+    <div>
+      <p class="lead reveal">Selah means <em>pause</em>. A moment to still the room and let the Word land.</p>
+      <p class="body reveal">We built Selah so that moment is effortless — scripture typed once becomes a beautiful fullscreen slide on your TV, your media library stays organized, and your whole service runs from one calm, offline studio. No cables to cloud, no Sunday-morning Wi-Fi panic.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES (light) ============ -->
+<section class="section light" id="studio">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="kicker">The Studio</span>
+        <h2>Seven studios.<br/><em>One service.</em></h2>
+      </div>
+      <p class="side-note">Every workspace your church needs — scripture, songs, media, design, rehearsal, and live output — arranged exactly like the app.</p>
+    </div>
+
+    <div class="feat-rows">
+      <div class="feat-row reveal">
+        <div class="idx">01</div>
+        <div>
+          <h3>Creative Studio</h3>
+          <p class="desc">Design announcement slides, lyric backgrounds, and sermon graphics on a real canvas — send scripture straight from Bible Studio, then present it all through the same live output.</p>
+        </div>
+        <div class="visual"><div class="v-card" style="background:var(--paper-2);">
+          <div class="r">Announcement</div>
+          <div class="t" style="font-family:'Inter';font-weight:600;">Sunday Service — 9:00 AM<br/>All are welcome.</div>
+          <div class="foot"><span>Selah Creative</span><span>Canvas 1920×1080</span></div>
+        </div></div>
+      </div>
+
+      <div class="feat-row reveal">
+        <div class="idx">02</div>
+        <div>
+          <h3>Live Studio</h3>
+          <p class="desc">Type a reference like John 3:16-18 or search by the words you remember — “the lord is my shepherd”. Choose how verses split: one per slide, or up to eight, across 70 church-designed templates — then send a clean fullscreen feed to your TV.</p>
+        </div>
+        <div class="visual"><div class="v-card">
+          <div class="r">Psalm 23:1–2 — KJV</div>
+          <div class="t"><span class="num">“1”</span> The Lord is my shepherd; I shall not want. <span class="num">“2”</span> He maketh me to lie down in green pastures.</div>
+          <div class="foot"><span>Selah</span><span>Slide 1 / 6</span></div>
+        </div></div>
+      </div>
+
+      <div class="feat-row reveal">
+        <div class="idx">03</div>
+        <div>
+          <h3>Bible Studio</h3>
+          <p class="desc">A full offline Scripture workspace — read, search, take study notes, and send any passage straight to Live Studio or Creative Studio in one click.</p>
+        </div>
+        <div class="visual"><div class="v-card" style="background:#fdfaf2;">
+          <div class="r">John 3:16 — Study Note</div>
+          <div class="t" style="font-size:clamp(13px,1.5vw,17px);line-height:1.8;">
+            <span class="num">“16”</span> For God so loved the world, that he gave his only begotten Son…<br/>
+            <span style="display:block;margin-top:10px;padding:10px 14px;background:rgba(184,134,11,.12);border-left:3px solid var(--gold);font-family:'Inter';font-size:.82em;color:var(--muted-dark);">Sermon point — God’s love is the motive behind the cross.</span>
+          </div>
+          <div class="foot"><span>Selah Bible</span><span>KJV · ASV · WEB</span></div>
+        </div></div>
+      </div>
+
+      <div class="feat-row reveal">
+        <div class="idx">04</div>
+        <div>
+          <h3>Worship Studio</h3>
+          <p class="desc">Your song library in one place — lyrics editor with chord charts, arrangements, key and tempo tools, audio previews, and a Worship Mode for leading from stage or confidence screen.</p>
+        </div>
+        <div class="visual"><div class="v-card" style="background:var(--paper-2);">
+          <div class="r">Song · Key G · 72 BPM</div>
+          <div class="t" style="font-family:'Inter';font-weight:500;line-height:1.9;">
+            <span style="color:var(--gold);font-size:.8em;">G</span>Amazing grace, how sweet the sound<br/>
+            <span style="color:var(--gold);font-size:.8em;">D</span>That saved a wretch like me<br/>
+            <span style="color:var(--gold);font-size:.8em;">Em</span>I once was lost, but now am found
+          </div>
+          <div class="foot"><span>Selah Worship</span><span>3 verses · Bridge</span></div>
+        </div></div>
+      </div>
+
+      <div class="feat-row reveal">
+        <div class="idx">05</div>
+        <div>
+          <h3>Rehearsal Studio</h3>
+          <p class="desc">Plan the whole service — setlists, song assignments, volunteer schedules, team collaboration, and a live rehearsal mode with service analytics.</p>
+        </div>
+        <div class="visual"><div class="v-card" style="background:var(--paper-2);">
+          <div class="r">Sunday Service · Setlist</div>
+          <div class="t" style="font-family:'Inter';font-weight:500;line-height:2;">
+            1 — Call to Worship <span style="float:right;color:var(--muted-dark);font-size:.85em;">Team A</span><br/>
+            2 — Psalm 23:1–6 <span style="float:right;color:var(--muted-dark);font-size:.85em;">Slides</span><br/>
+            3 — Great Are You Lord <span style="float:right;color:var(--muted-dark);font-size:.85em;">Worship</span><br/>
+            4 — Sermon <span style="float:right;color:var(--muted-dark);font-size:.85em;">Speaker</span>
+          </div>
+          <div class="foot"><span>Selah Rehearsal</span><span>6 songs · 4 volunteers</span></div>
+        </div></div>
+      </div>
+
+      <div class="feat-row reveal">
+        <div class="idx">06</div>
+        <div>
+          <h3>Media Studio</h3>
+          <p class="desc">Your church asset library — images, video, audio, fonts, and brand kits — with folders, smart folders, tags, duplicate detection, and team cloud libraries.</p>
+        </div>
+        <div class="visual"><div class="v-rows">
+          <div class="row"><i></i><b>sermon-backdrop.jpg</b><span>Image</span></div>
+          <div class="row"><i></i><b>praise-loop.mp4</b><span>Video</span></div>
+          <div class="row"><i></i><b>ambient-pad.mp3</b><span>Audio</span></div>
+          <div class="row"><i></i><b>church-logo.png</b><span>Brand</span></div>
+          <div class="row"><i></i><b>serif-display.otf</b><span>Font</span></div>
+        </div></div>
+      </div>
+
+      <div class="feat-row reveal">
+        <div class="idx">07</div>
+        <div>
+          <h3>Service Studio</h3>
+          <p class="desc"><em>Coming soon.</em> Drag-and-drop worship service planning with one-click launch — arrange every element of the service and send it live in a single motion.</p>
+        </div>
+        <div class="visual"><div class="v-card" style="background:var(--paper-2);">
+          <div class="r">Service Plan · Sunday</div>
+          <div class="t" style="font-family:'Inter';font-weight:500;">
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;">
+              <span style="height:26px;background:rgba(14,13,11,.06);"></span><span style="height:26px;background:rgba(14,13,11,.06);"></span><span style="height:26px;background:var(--gold);opacity:.85;"></span><span style="height:26px;background:rgba(14,13,11,.06);"></span><span style="height:26px;background:rgba(14,13,11,.06);"></span><span style="height:26px;background:rgba(14,13,11,.06);"></span><span style="height:26px;background:rgba(14,13,11,.06);"></span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:14px;">
+              <span style="flex:1;height:34px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:.1em;">9:00 WORSHIP</span>
+              <span style="flex:1;height:34px;background:rgba(14,13,11,.12);display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:.1em;color:var(--muted-dark);">SERMON</span>
+              <span style="flex:1;height:34px;background:rgba(14,13,11,.12);display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:.1em;color:var(--muted-dark);">RESPONSE</span>
+            </div>
+          </div>
+          <div class="foot"><span>Selah Service</span><span>Drag &amp; drop</span></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OUTPUT BAND ============ -->
+<section class="band" id="output">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker">Program Output</span>
+      <h2>What the room sees is <em>only</em> the slide.</h2>
+    </div>
+    <ul class="reveal">
+      <li><b>01</b><span>Display</span>Borderless fullscreen on TV or projector via HDMI</li>
+      <li><b>02</b><span>Remote</span>Keyboard navigation — arrows to advance, F for fullscreen</li>
+      <li><b>03</b><span>Live edit</span>Verse text, version, and template changes appear instantly</li>
+      <li><b>04</b><span>Smart text</span>Auto-shrinking type so long passages never clip</li>
+      <li><b>05</b><span>Offline</span>Everything runs locally — no internet on Sunday</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ STEPS ============ -->
+<section class="section" id="start" style="background:var(--paper-2);color:var(--ink);border-top:1px solid var(--line);">
+  <div class="wrap">
+    <div class="section-head reveal" style="margin-bottom:60px;">
+      <div>
+        <span class="kicker">Getting Started</span>
+        <h2>Up and presenting<br/>in <em>minutes.</em></h2>
+      </div>
+      <p class="side-note">No accounts, no cloud setup — install and begin.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="n">Step 01</div>
+        <h3>Download &amp; install</h3>
+        <p>Grab the Windows build below, run it, and the studio opens ready to use.</p>
+      </div>
+      <div class="step reveal">
+        <div class="n">Step 02</div>
+        <h3>Build your slides</h3>
+        <p>Type a reference or search verse words. Choose a template and verses-per-slide.</p>
+      </div>
+      <div class="step reveal">
+        <div class="n">Step 03</div>
+        <h3>Connect your screen</h3>
+        <p>Plug in HDMI, press Present, and slides go fullscreen. Edit live — the display follows instantly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DOWNLOAD ============ -->
+<section class="download" id="download">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker">Download</span>
+      <h2>Take a<br/><em>Selah.</em></h2>
+    </div>
+    <div class="right reveal">
+      <p>The complete studio for Windows — Live Studio, Bible tools, Media Studio, and Creative Studio in one app.</p>
+      <div class="dl-box">
+        <div class="file">
+          <b>Selah-Windows.zip</b>
+          <span>Windows 10/11 · x64 · installer + portable · v1.0.0</span>
+        </div>
+        <a class="btn btn-dark" href="/downloads/Selah-Windows.zip" download>Download</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="big reveal">Selah<em>.</em></div>
+    <div class="meta">
+      <div>© 2025 Selah Worship Studio</div>
+      <div>Pause. Reflect. Present.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Ticker seamless loop
+  const track = document.getElementById('tickerTrack');
+  track.innerHTML += track.innerHTML;
+
+  // Scroll reveal
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+</script>
+
+</body>
+</html>
