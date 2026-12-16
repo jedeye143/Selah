@@ -246,12 +246,21 @@
 
       function renderPayload(p) {
         if (!p) return;
-        if (p.imageDataUrl) {
+        if (p.ended || p.imageDataUrl === null) {
+          slideImg.style.display = 'none';
+          slideImg.removeAttribute('src');
+          waitingMsg.textContent = p.ended
+            ? 'Not Presenting — Waiting for the next presentation…'
+            : (p.reference || 'Standby');
+          waitingMsg.style.display = 'block';
+          setStatus('wait', p.ended ? 'Not presenting' : 'Standby');
+        } else if (p.imageDataUrl) {
           slideImg.src = p.imageDataUrl;
           slideImg.style.display = 'block';
           waitingMsg.style.display = 'none';
+          setStatus('live', 'Live');
         }
-        const hasText = Boolean(p.body || p.reference || p.title);
+        const hasText = !p.ended && Boolean(p.body || p.reference || p.title);
         if (hasText) {
           readerRef.textContent = [p.reference || p.title, p.translation].filter(Boolean).join(' · ');
           readerBody.textContent = p.body || '';
