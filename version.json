@@ -1,9 +1,9 @@
 {
   "name": "Selah",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "releaseDate": "2026-12-16",
   "channel": "stable",
   "downloadUrl": "https://github.com/jedeye143/Selah/releases/latest/download/Selah-Setup.zip",
   "websiteUrl": "https://selah-rose-zeta.vercel.app/",
-  "releaseNotes": "Selah v1.0.0 — Dedicated .slh presentation file icon, Auto-Save ON/OFF, Freeze TV / Push Live, Display to TV standby, Crash Recovery, and Live Verse Stepping."
+  "releaseNotes": "Selah v1.0.1 — 1-click Update Now & Restart, Auto-Save reliability fix, pure white default slide, offline Voice Quick-Cue, and dedicated .slh file icon."
 }
