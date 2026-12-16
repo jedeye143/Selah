@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+  <title>Selah — Live Slide Viewer</title>
+  <link rel="icon" type="image/png" href="assets/selah-mark.png" />
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --surface: #141824;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --brass: #e2be53;
+      --green: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.01em;
+    }
+    .brand img { width: 24px; height: 24px; border-radius: 6px; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #64748b;
+    }
+    .dot.live { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.wait { background: var(--brass); }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 14px;
+    }
+    .join-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+    .join-card h1 { margin: 0 0 6px; font-size: 18px; }
+    .join-card p { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .join-row { display: flex; gap: 8px; }
+    input {
+      flex: 1;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    button {
+      height: 40px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--brass);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 0 16px;
+      cursor: pointer;
+    }
+    button.ghost {
+      height: 32px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 0 12px;
+    }
+    .stage {
+      width: 100%;
+      max-width: 960px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+    .slide-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .slide-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .reader-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: none;
+    }
+    .reader-ref {
+      color: var(--brass);
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .reader-body {
+      font-size: 20px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 8px;
+    }
+    .muted { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="assets/selah-mark.png" alt="Selah" />
+      <span>Selah Live</span>
+    </div>
+    <div class="status">
+      <span class="dot" id="dot"></span>
+      <span id="statusText">Not connected</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="join-card" id="joinCard">
+      <h1>Follow Live Slides</h1>
+      <p>Enter the 6-character Room Code from Selah or scan the sanctuary QR code.</p>
+      <div class="join-row">
+        <input id="roomInput" maxlength="10" placeholder="ROOM CODE" />
+        <button id="joinBtn" type="button">Join</button>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="toolbar">
+        <span class="muted" id="roomLabel">Room —</span>
+        <div style="display:flex;gap:8px;">
+          <button class="ghost" id="toggleReaderBtn" type="button" style="display:none;">Reader Text</button>
+          <button class="ghost" id="reconnectBtn" type="button">Reconnect</button>
+        </div>
+      </div>
+
+      <div class="slide-frame" id="slideFrame">
+        <span class="muted" id="waitingMsg">Connected! Waiting for the presenter to show a slide…</span>
+        <img id="slideImg" alt="Live Slide" style="display:none;" />
+      </div>
+
+      <div class="reader-card" id="readerCard">
+        <div class="reader-ref" id="readerRef"></div>
+        <div class="reader-body" id="readerBody"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const dot = document.getElementById('dot');
+      const statusText = document.getElementById('statusText');
+      const joinCard = document.getElementById('joinCard');
+      const stage = document.getElementById('stage');
+      const roomInput = document.getElementById('roomInput');
+      const joinBtn = document.getElementById('joinBtn');
+      const roomLabel = document.getElementById('roomLabel');
+      const slideImg = document.getElementById('slideImg');
+      const waitingMsg = document.getElementById('waitingMsg');
+      const readerCard = document.getElementById('readerCard');
+      const readerRef = document.getElementById('readerRef');
+      const readerBody = document.getElementById('readerBody');
+      const toggleReaderBtn = document.getElementById('toggleReaderBtn');
+      const reconnectBtn = document.getElementById('reconnectBtn');
+
+      let peer = null;
+      let conn = null;
+      let currentRoom = (params.get('room') || '').trim().toUpperCase();
+      let readerExpanded = false;
+
+      function setStatus(mode, text) {
+        dot.className = 'dot' + (mode ? ' ' + mode : '');
+        statusText.textContent = text;
+      }
+
+      function renderPayload(p) {
+        if (!p) return;
+        if (p.imageDataUrl) {
+          slideImg.src = p.imageDataUrl;
+          slideImg.style.display = 'block';
+          waitingMsg.style.display = 'none';
+        }
+        const hasText = Boolean(p.body || p.reference || p.title);
+        if (hasText) {
+          readerRef.textContent = [p.reference || p.title, p.translation].filter(Boolean).join(' · ');
+          readerBody.textContent = p.body || '';
+          toggleReaderBtn.style.display = 'inline-flex';
+          if (!p.imageDataUrl || readerExpanded) {
+            readerCard.style.display = 'block';
+          }
+        } else {
+          toggleReaderBtn.style.display = 'none';
+          readerCard.style.display = 'none';
+        }
+      }
+
+      function connect(room) {
+        currentRoom = room.trim().toUpperCase();
+        if (!currentRoom) return;
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('room', currentRoom);
+        window.history.replaceState({}, '', nextUrl.toString());
+
+        joinCard.style.display = 'none';
+        stage.style.display = 'flex';
+        roomLabel.textContent = 'Room ' + currentRoom;
+        setStatus('wait', 'Connecting…');
+
+        if (peer) {
+          try { peer.destroy(); } catch {}
+        }
+        peer = new Peer(undefined, {
+          debug: 0,
+          config: {
+            iceServers: [
+              { urls: 'stun:stun.l.google.com:19302' },
+              { urls: 'stun:stun1.l.google.com:19302' },
+            ],
+          },
+        });
+
+        peer.on('open', function () {
+          conn = peer.connect('selah-live-' + currentRoom, { reliable: true });
+          conn.on('open', function () {
+            setStatus('live', 'Live');
+          });
+          conn.on('data', function (msg) {
+            if (msg && msg.type === 'slide') {
+              renderPayload(msg.payload);
+            }
+          });
+          conn.on('close', function () {
+            setStatus('wait', 'Presenter disconnected');
+          });
+          conn.on('error', function () {
+            setStatus('', 'Connection error');
+          });
+        });
+
+        peer.on('error', function () {
+          setStatus('', 'Room offline or not broadcasting');
+        });
+      }
+
+      toggleReaderBtn.addEventListener('click', function () {
+        readerExpanded = !readerExpanded;
+        readerCard.style.display = readerExpanded ? 'block' : 'none';
+        toggleReaderBtn.textContent = readerExpanded ? 'Hide Text' : 'Reader Text';
+      });
+
+      reconnectBtn.addEventListener('click', function () {
+        if (currentRoom) connect(currentRoom);
+      });
+
+      joinBtn.addEventListener('click', function () {
+        connect(roomInput.value);
+      });
+      roomInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') connect(roomInput.value);
+      });
+
+      if (currentRoom) {
+        roomInput.value = currentRoom;
+        connect(currentRoom);
+      }
+    })();
+  </script>
+</body>
+</html>
