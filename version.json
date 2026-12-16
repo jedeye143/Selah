@@ -1,9 +1,9 @@
 {
   "name": "Selah",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "releaseDate": "2026-12-16",
   "channel": "stable",
   "downloadUrl": "https://github.com/jedeye143/Selah/releases/latest/download/Selah-Setup.zip",
   "websiteUrl": "https://selah-rose-zeta.vercel.app/",
-  "releaseNotes": "Selah v1.0.1 — 1-click Update Now & Restart, Auto-Save reliability fix, pure white default slide, offline Voice Quick-Cue, and dedicated .slh file icon."
+  "releaseNotes": "Selah v1.0.2 — Fixed Creative Studio canvas zoom blinking/snap-back, 1-click Update Now & Restart, Auto-Save fix, and pure white default slide."
 }
