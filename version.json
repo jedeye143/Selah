@@ -1,9 +1,9 @@
 {
   "name": "Selah",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "releaseDate": "2026-12-17",
   "channel": "stable",
   "downloadUrl": "https://github.com/jedeye143/Selah/releases/latest/download/Selah-Setup.zip",
   "websiteUrl": "https://selah-rose-zeta.vercel.app/",
-  "releaseNotes": "Selah v1.0.3 — Live Slides on Phones (QR code broadcast + Not Presenting state), synced Freeze TV / Push Live / Hide Live, and real scannable QR Code Generator."
+  "releaseNotes": "Selah v1.0.4 — PowerPoint-parity Creative Studio: Format Background pane with 10 recolorable patterns, draggable table row/column dividers, 9 chart types with themes, SmartArt diagrams, live camera & screen feeds on slides, video/audio clips, slide zoom, comments, field tokens, photo album import, and major flicker/autosave performance fixes."
 }
