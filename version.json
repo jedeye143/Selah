@@ -1,9 +1,9 @@
 {
-  "name": "Selah",
-  "version": "1.0.4",
-  "releaseDate": "2026-12-17",
+  "name": "Selah Creative Suite",
+  "version": "1.0.5",
+  "releaseDate": "2026-12-31",
   "channel": "stable",
   "downloadUrl": "https://github.com/jedeye143/Selah/releases/latest/download/Selah-Setup.zip",
   "websiteUrl": "https://selah-rose-zeta.vercel.app/",
-  "releaseNotes": "Selah v1.0.4 — PowerPoint-parity Creative Studio: Format Background pane with 10 recolorable patterns, draggable table row/column dividers, 9 chart types with themes, SmartArt diagrams, live camera & screen feeds on slides, video/audio clips, slide zoom, comments, field tokens, photo album import, and major flicker/autosave performance fixes."
+  "releaseNotes": "Selah Creative Suite v1.0.5 — PowerPoint-style Transitions & Live Canvas Preview, 42+ moving Godly templates (including looping Living Vine morphs), nested Group layers with drag-and-drop & rename, Presenter View Live Pen/Highlighter & Quick-Jump Lyrics, zero-flicker GPU transitions, and sleek Live Studio controls."
 }
